@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skin Forge — Pratinjau Skin 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121016;
+    --bg-2:#0c0b10;
+    --panel:#1c1a22;
+    --panel-2:#252230;
+    --line:#3a3542;
+    --grass:#6aa84f;
+    --grass-dark:#4c7a37;
+    --diamond:#58d6dc;
+    --gold:#e3b23c;
+    --redstone:#c1543f;
+    --text:#f2efe9;
+    --text-dim:#a49dae;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 0%, #201c28 0%, transparent 45%),
+      radial-gradient(circle at 85% 15%, #1a2a1e 0%, transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    min-height:100vh;
+  }
+  .pixel{font-family:'Press Start 2P',monospace;}
+  ::selection{background:var(--gold);color:#1a1a1a;}
+
+  /* ---------- layout shell ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:34px;height:34px;background:linear-gradient(135deg,var(--grass) 50%, var(--grass-dark) 50%);
+    box-shadow:3px 3px 0 #000;
+    position:relative;
+  }
+  .brand-mark::after{content:"";position:absolute;inset:8px;background:var(--bg-2);opacity:.25;}
+  .brand h1{font-size:14px;margin:0;letter-spacing:.5px;}
+  .brand p{margin:4px 0 0;font-size:11px;color:var(--text-dim);}
+  .tag{
+    font-size:10px;color:var(--bg-2);background:var(--diamond);
+    padding:6px 10px;box-shadow:3px 3px 0 #000;white-space:nowrap;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    display:grid;grid-template-columns:1.15fr 0.85fr;gap:22px;
+  }
+  @media (max-width:880px){.hero{grid-template-columns:1fr;}}
+
+  .stage{
+    background:
+      linear-gradient(180deg,#26364a 0%, #223a2e 55%, #1c2a20 100%);
+    border:3px solid #000;
+    box-shadow:6px 6px 0 #000;
+    position:relative;
+    overflow:hidden;
+    min-height:460px;
+  }
+  .stage canvas{display:block;width:100%;height:100%;cursor:grab;}
+  .stage canvas:active{cursor:grabbing;}
+  .stage .hint{
+    position:absolute;left:14px;bottom:12px;font-size:10px;color:#fff;
+    background:rgba(0,0,0,.45);padding:6px 9px;
+  }
+  .stage .badge{
+    position:absolute;top:12px;left:14px;font-size:10px;
+    background:rgba(0,0,0,.45);padding:6px 9px;color:var(--gold);
+  }
+  .stage-controls{
+    position:absolute;top:12px;right:14px;display:flex;gap:8px;
+  }
+  .icon-btn{
+    width:32px;height:32px;background:rgba(0,0,0,.5);border:2px solid #000;
+    color:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:hover{background:rgba(0,0,0,.75);}
+  .icon-btn.active{background:var(--gold);color:#1a1a1a;}
+
+  .side{display:flex;flex-direction:column;gap:16px;}
+  .panel{
+    background:var(--panel);border:2px solid #000;box-shadow:5px 5px 0 #000;padding:18px;
+  }
+  .panel h2{
+    font-size:11px;margin:0 0 12px;color:var(--gold);letter-spacing:.5px;
+  }
+  .panel p.desc{font-size:12.5px;color:var(--text-dim);line-height:1.55;margin:0 0 14px;}
+
+  /* crafting-grid upload — signature element */
+  .crafting{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+    background:var(--panel-2);padding:8px;border:2px solid #000;
+  }
+  .cell{
+    aspect-ratio:1;background:var(--bg-2);border:1px solid #3a3542;
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:#4a4552;
+  }
+  .cell.center{
+    grid-column:2;grid-row:2;background:#2b2735;border:2px dashed var(--gold);
+    color:var(--gold);position:relative;cursor:pointer;
+  }
+  .cell.center.dragover{background:#3a3320;border-color:var(--diamond);color:var(--diamond);}
+  .cell.center input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .crafting-note{font-size:10.5px;color:var(--text-dim);margin-top:10px;line-height:1.5;}
+
+  .btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;
+    background:var(--grass);color:#0e1a0a;border:2px solid #000;
+    padding:9px 14px;cursor:pointer;box-shadow:3px 3px 0 #000;
+  }
+  .btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 #000;}
+  .btn.secondary{background:var(--panel-2);color:var(--text);}
+  .btn.gold{background:var(--gold);color:#241a05;}
+
+  .stat-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim);padding:6px 0;border-bottom:1px solid #2c2836;}
+  .stat-row b{color:var(--text);font-weight:600;}
+
+  /* ---------- gallery ---------- */
+  section.gallery{margin-top:52px;}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px;}
+  .section-head h2{font-size:13px;margin:0;color:var(--gold);}
+  .section-head span{font-size:11.5px;color:var(--text-dim);}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;
+  }
+  .skin-card{
+    background:var(--panel);border:2px solid #000;box-shadow:4px 4px 0 #000;
+    padding:12px 10px 10px;text-align:center;cursor:pointer;transition:transform .08s;
+  }
+  .skin-card:hover{transform:translateY(-3px);}
+  .skin-card canvas{image-rendering:pixelated;width:100%;height:120px;object-fit:contain;}
+  .skin-card .name{font-size:11.5px;margin-top:8px;color:var(--text);}
+  .skin-card .use{font-size:9.5px;color:var(--grass);margin-top:2px;letter-spacing:.5px;}
+
+  footer{margin-top:60px;border-top:1px solid #2c2836;padding-top:20px;font-size:11px;color:var(--text-dim);line-height:1.7;}
+  footer b{color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <h1 class="pixel">SKIN FORGE</h1>
+        <p>Pratinjau skin gaya voxel dalam 3D — langsung di browser</p>
+      </div>
+    </div>
+    <div class="tag pixel">100% CLIENT-SIDE</div>
+  </header>
+
+  <div class="hero">
+    <div class="stage" id="stage">
+      <div class="badge pixel" id="skinLabel">GROVE</div>
+      <div class="stage-controls">
+        <div class="icon-btn active" id="btnAutorotate" title="Putar otomatis">⟳</div>
+        <div class="icon-btn" id="btnReset" title="Reset sudut">⌂</div>
+      </div>
+      <div class="hint">Seret untuk memutar · Scroll untuk zoom</div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <h2 class="pixel">UNGGAH SKIN</h2>
+        <p class="desc">Taruh file PNG 64×64 pada slot tengah, seperti menaruh bahan di crafting table. Skin diproses sepenuhnya di perangkatmu — tidak dikirim ke server manapun.</p>
+        <div class="crafting" id="craftingGrid">
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          <div class="cell"></div>
+          <div class="cell center" id="dropCell">
+            ⬆
+            <input type="file" id="fileInput" accept="image/png">
+          </div>
+          <div class="cell"></div>
+          <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+        </div>
+        <div class="crafting-note">Format: PNG · 64×64px · lengan klasik (4px)</div>
+        <div class="btn-row">
+          <button class="btn" id="btnDownload">Unduh PNG</button>
+          <button class="btn secondary" id="btnRandom">Acak dari galeri</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="pixel">INFO SKIN</h2>
+        <div class="stat-row"><span>Sumber</span><b id="infoSource">Contoh bawaan</b></div>
+        <div class="stat-row"><span>Resolusi</span><b id="infoRes">64 × 64</b></div>
+        <div class="stat-row"><span>Model lengan</span><b>Classic</b></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="gallery">
+    <div class="section-head">
+      <h2 class="pixel">GALERI CONTOH</h2>
+      <span>6 skin buatan sendiri — bukan tiruan skin resmi</span>
+    </div>
+    <div class="grid" id="galleryGrid"></div>
+  </section>
+
+  <footer>
+    <p><b>Cara pakai:</b> unggah PNG skin 64×64 milikmu untuk melihatnya dalam 3D, atau pilih salah satu contoh di galeri. Tombol "Unduh PNG" menyimpan lembar tekstur yang sedang aktif.</p>
+    <p>Halaman ini adalah proyek fan-made independen untuk pratinjau tekstur karakter bergaya voxel. Tidak berafiliasi dengan atau didukung oleh Mojang/Microsoft, dan tidak menyertakan aset atau logo resmi apa pun.</p>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     1. Geometry / UV layout for a classic (4px-arm) 64x64 skin
+     ============================================================ */
+  const TEX = 64;
+  const PARTS = {
+    head: {x:0,  y:0,  w:8, h:8,  d:8, pos:[0, 28, 0], scale:1},
+    body: {x:16, y:16, w:8, h:12, d:4, pos:[0, 16, 0]},
+    armR: {x:40, y:16, w:4, h:12, d:4, pos:[6, 16, 0]},
+    armL: {x:32, y:48, w:4, h:12, d:4, pos:[-6,16, 0]},
+    legR: {x:0,  y:16, w:4, h:12, d:4, pos:[2, 4,  0]},
+    legL: {x:16, y:48, w:4, h:12, d:4, pos:[-2,4,  0]}
+  };
+
+  function faceRects(p){
+    const {x,y,w,h,d} = p;
+    return {
+      top:    {x:x+d,        y:y,   w:w, h:d},
+      bottom: {x:x+d+w,      y:y,   w:w, h:d},
+      right:  {x:x,          y:y+d, w:d, h:h},
+      front:  {x:x+d,        y:y+d, w:w, h:h},
+      left:   {x:x+d+w,      y:y+d, w:d, h:h},
+      back:   {x:x+2*d+w,    y:y+d, w:w, h:h}
+    };
+  }
+
+  /* crop a region of the source canvas into its own small pixel-crisp canvas */
+  function crop(srcCanvas, r){
+    const c = document.createElement('canvas');
+    c.width = Math.max(1,r.w); c.height = Math.max(1,r.h);
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(srcCanvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    return c;
+  }
+
+  function makeTexture(canvas){
+    const t = new THREE.CanvasTexture(canvas);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.needsUpdate = true;
+    return t;
+  }
+
+  // BoxGeometry material-group order: 0 +x(right) 1 -x(left) 2 +y(top) 3 -y(bottom) 4 +z(front) 5 -z(back)
+  function buildPartMesh(srcCanvas, part){
+    const r = faceRects(part);
+    const order = [r.right, r.left, r.top, r.bottom, r.front, r.back];
+    const mats = order.map(rect => new THREE.MeshLambertMaterial({map: makeTexture(crop(srcCanvas, rect)), transparent:true, alphaTest:0.2}));
+    const geo = new THREE.BoxGeometry(part.w, part.h, part.d);
+    const mesh = new THREE.Mesh(geo, mats);
+    return mesh;
+  }
+
+  function updatePartMesh(mesh, srcCanvas, part){
+    const r = faceRects(part);
+    const order = [r.right, r.left, r.top, r.bottom, r.front, r.back];
+    mesh.material.forEach((m,i)=>{
+      if(m.map) m.map.dispose();
+      m.map = makeTexture(crop(srcCanvas, order[i]));
+      m.needsUpdate = true;
+    });
+  }
+
+  /* ============================================================
+     2. Three.js scene
+     ============================================================ */
+  const stage = document.getElementById('stage');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, stage.clientWidth/stage.clientHeight, 0.1, 100);
+  camera.position.set(0, 22, 46);
+
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  stage.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const key = new THREE.DirectionalLight(0xffffff, 0.9);
+  key.position.set(30,40,30); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x88bbff, 0.35);
+  rim.position.set(-30,10,-20); scene.add(rim);
+
+  // ground shadow-ish disc (purely decorative, no external texture)
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(18,32),
+    new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.25})
+  );
+  disc.rotation.x = -Math.PI/2; disc.position.y = 0.05;
+  scene.add(disc);
+
+  const rig = new THREE.Group();
+  scene.add(rig);
+
+  const meshes = {};
+  let currentCanvas = null;
+
+  function buildRig(sourceCanvas){
+    rig.clear();
+    for(const key in PARTS){
+      const part = PARTS[key];
+      const mesh = buildPartMesh(sourceCanvas, part);
+      mesh.position.set(part.pos[0], part.pos[1], part.pos[2]);
+      mesh.userData.part = key;
+      const pivot = new THREE.Group();
+      pivot.position.set(part.pos[0], part.pos[1] + part.h/2, part.pos[2]);
+      mesh.position.set(0, -part.h/2, 0);
+      pivot.add(mesh);
+      pivot.userData.part = key;
+      rig.add(pivot);
+      meshes[key] = pivot;
+    }
+    currentCanvas = sourceCanvas;
+  }
+
+  function refreshRig(sourceCanvas){
+    for(const key in PARTS){
+      const part = PARTS[key];
+      const mesh = meshes[key].children[0];
+      updatePartMesh(mesh, sourceCanvas, part);
+    }
+    currentCanvas = sourceCanvas;
+  }
+
+  /* ---------- interaction: drag rotate + wheel zoom ---------- */
+  let autorotate = true, dragging=false, lastX=0, lastY=0;
+  let rotY = Math.PI*0.15, rotX = -0.05;
+
+  stage.addEventListener('pointerdown', e=>{dragging=true; lastX=e.clientX; lastY=e.clientY; autorotate=false; document.getElementById('btnAutorotate').classList.remove('active');});
+  window.addEventListener('pointerup', ()=>dragging=false);
+  window.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    rotY += (e.clientX-lastX)*0.008;
+    rotX += (e.clientY-lastY)*0.006;
+    rotX = Math.max(-0.6, Math.min(0.6, rotX));
+    lastX=e.clientX; lastY=e.clientY;
+  });
+  stage.addEventListener('wheel', e=>{
+    e.preventDefault();
+    camera.position.multiplyScalar(1 + e.deltaY*0.0012);
+    const d = camera.position.length();
+    camera.position.clampLength(24,80);
+  }, {passive:false});
+
+  document.getElementById('btnAutorotate').addEventListener('click', function(){
+    autorotate = !autorotate;
+    this.classList.toggle('active', autorotate);
+  });
+  document.getElementById('btnReset').addEventListener('click', ()=>{
+    rotY = Math.PI*0.15; rotX=-0.05; camera.position.set(0,22,46);
+  });
+
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    if(autorotate) rotY += 0.006;
+    rig.rotation.y = rotY;
+    rig.rotation.x = rotX*0.3;
+
+    if(meshes.armR){
+      meshes.armR.rotation.x = Math.sin(t*1.6)*0.35;
+      meshes.armL.rotation.x = -Math.sin(t*1.6)*0.35;
+      meshes.legR.rotation.x = -Math.sin(t*1.6)*0.35;
+      meshes.legL.rotation.x = Math.sin(t*1.6)*0.35;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = stage.clientWidth/stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+  });
+
+  /* ============================================================
+     3. Procedural example skins (original, generated in-code)
+     ============================================================ */
+  const PALETTES = [
+    {name:"Grove",   label:"Penjelajah Hutan", base:"#4c7a37", trim:"#31502388", accent:"#c8a35a", boot:"#5a3a22", skin:"#d9a066", visor:null},
+    {name:"Tide",    label:"Penyelam Karang",  base:"#2478a3", trim:"#123952", accent:"#58d6dc", boot:"#16323e", skin:"#e0b48c", visor:"#bff2ff"},
+    {name:"Ember",   label:"Penempa Api",      base:"#8c2f22", trim:"#4a140d", accent:"#e3b23c", boot:"#2b1a12", skin:"#c98a5c", visor:"#ffcf6b"},
+    {name:"Nova",    label:"Penjelajah Bintang", base:"#3a3350", trim:"#211c30", accent:"#9fe0ff", boot:"#161320", skin:"#e7e2d8", visor:"#9fe0ff"},
+    {name:"Dusk",    label:"Penyihir Senja",   base:"#4a2e63", trim:"#2a1a3a", accent:"#e3b23c", boot:"#1c1226", skin:"#d9a066", visor:null},
+    {name:"Copper",  label:"Penambang",        base:"#7a5230", trim:"#3f2c18", accent:"#b8752f", boot:"#241a10", skin:"#d9a066", visor:null},
+  ];
+
+  function paintAll(ctx, part, color){
+    const r = faceRects(part);
+    ["top","bottom","right","front","left","back"].forEach(k=>{
+      ctx.fillStyle = color;
+      ctx.fillRect(r[k].x, r[k].y, r[k].w, r[k].h);
+    });
+  }
+
+  function generateSkin(pal){
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,64,64);
+
+    // head: skin tone base, hair/trim on top+back, simple face on front
+    paintAll(ctx, PARTS.head, pal.skin);
+    const hr = faceRects(PARTS.head);
+    ctx.fillStyle = pal.trim;
+    ctx.fillRect(hr.top.x, hr.top.y, hr.top.w, hr.top.h);
+    ctx.fillRect(hr.back.x, hr.back.y, hr.back.w, 3);
+    ctx.fillRect(hr.left.x, hr.left.y, hr.left.w, 2);
+    ctx.fillRect(hr.right.x, hr.right.y, hr.right.w, 2);
+    // eyes
+    ctx.fillStyle = "#2b2b2b";
+    ctx.fillRect(hr.front.x+1, hr.front.y+3, 2, 2);
+    ctx.fillRect(hr.front.x+5, hr.front.y+3, 2, 2);
+    if(pal.visor){
+      ctx.fillStyle = pal.visor;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(hr.front.x, hr.front.y+2, 8, 3);
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "#5c3a26";
+    ctx.fillRect(hr.front.x+2, hr.front.y+6, 4, 1);
+
+    // body: base + chest trim stripe
+    paintAll(ctx, PARTS.body, pal.base);
+    const br = faceRects(PARTS.body);
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(br.front.x, br.front.y+3, br.front.w, 2);
+    ctx.fillStyle = pal.trim;
+    ctx.fillRect(br.front.x, br.front.y+br.front.h-3, br.front.w, 3);
+    ctx.fillRect(br.back.x, br.back.y+br.back.h-3, br.back.w, 3);
+
+    // arms: base + cuff
+    [PARTS.armR, PARTS.armL].forEach(p=>{
+      paintAll(ctx, p, pal.base);
+      const r = faceRects(p);
+      ctx.fillStyle = pal.skin;
+      ["front","back","left","right"].forEach(k=> ctx.fillRect(r[k].x, r[k].y+r[k].h-3, r[k].w, 3));
+      ctx.fillStyle = pal.accent;
+      ["front","back"].forEach(k=> ctx.fillRect(r[k].x, r[k].y, r[k].w, 2));
+    });
+
+    // legs: base + boots
+    [PARTS.legR, PARTS.legL].forEach(p=>{
+      paintAll(ctx, p, pal.trim.length>7?pal.trim.slice(0,7):pal.trim);
+      const r = faceRects(p);
+      ctx.fillStyle = pal.boot;
+      ["front","back","left","right"].forEach(k=> ctx.fillRect(r[k].x, r[k].y+r[k].h-4, r[k].w, 4));
+    });
+
+    return c;
+  }
+
+  /* ---------- flat paper-doll preview for gallery cards ---------- */
+  function drawFlatPreview(canvas, src){
+    const scale = 5;
+    canvas.width = 16*scale; canvas.height = 32*scale;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const hr = faceRects(PARTS.head), br = faceRects(PARTS.body),
+          arR = faceRects(PARTS.armR), arL = faceRects(PARTS.armL),
+          lgR = faceRects(PARTS.legR), lgL = faceRects(PARTS.legL);
+    const draw = (rect, dx, dy) => ctx.drawImage(src, rect.x, rect.y, rect.w, rect.h, dx*scale, dy*scale, rect.w*scale, rect.h*scale);
+    draw(hr.front, 4, 0);
+    draw(arL.front, 0, 8); draw(br.front, 4, 8); draw(arR.front, 12, 8);
+    draw(lgL.front, 4, 20); draw(lgR.front, 8, 20);
+  }
+
+  /* ============================================================
+     4. Gallery + upload wiring
+     ============================================================ */
+  const galleryGrid = document.getElementById('galleryGrid');
+  const skinLabel = document.getElementById('skinLabel');
+  const infoSource = document.getElementById('infoSource');
+
+  function loadIntoStage(canvas, label, sourceText){
+    if(!Object.keys(meshes).length) buildRig(canvas);
+    else refreshRig(canvas);
+    skinLabel.textContent = label.toUpperCase();
+    infoSource.textContent = sourceText;
+  }
+
+  const generated = PALETTES.map(pal => ({pal, canvas: generateSkin(pal)}));
+
+  generated.forEach(({pal, canvas}) => {
+    const card = document.createElement('div');
+    card.className = 'skin-card';
+    const preview = document.createElement('canvas');
+    drawFlatPreview(preview, canvas);
+    const name = document.createElement('div'); name.className='name'; name.textContent = pal.name;
+    const use = document.createElement('div'); use.className='use pixel'; use.textContent = 'PAKAI ►';
+    card.appendChild(preview); card.appendChild(name); card.appendChild(use);
+    card.addEventListener('click', ()=> loadIntoStage(canvas, pal.name, pal.label));
+    galleryGrid.appendChild(card);
+  });
+
+  loadIntoStage(generated[0].canvas, generated[0].pal.name, generated[0].pal.label);
+
+  /* ---------- file upload ---------- */
+  const dropCell = document.getElementById('dropCell');
+  const fileInput = document.getElementById('fileInput');
+
+  function handleFile(file){
+    if(!file || !file.type.includes('png')){
+      alert('Mohon unggah file PNG (idealnya 64×64px).');
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0,0,64,64);
+      ctx.drawImage(img, 0, 0, 64, 64);
+      loadIntoStage(c, file.name.replace(/\.png$/i,''), 'Diunggah oleh kamu');
+      document.getElementById('infoRes').textContent = img.width+' × '+img.height+' (disesuaikan ke 64×64)';
+    };
+    img.onerror = () => alert('Gagal membaca gambar. Pastikan file PNG valid.');
+    img.src = URL.createObjectURL(file);
+  }
+
+  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+  ['dragover','dragenter'].forEach(evt => dropCell.addEventListener(evt, e=>{e.preventDefault(); dropCell.classList.add('dragover');}));
+  ['dragleave','drop'].forEach(evt => dropCell.addEventListener(evt, e=>{e.preventDefault(); dropCell.classList.remove('dragover');}));
+  dropCell.addEventListener('drop', e => { if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+  document.getElementById('btnDownload').addEventListener('click', ()=>{
+    if(!currentCanvas) return;
+    const a = document.createElement('a');
+    a.download = 'skin.png';
+    a.href = currentCanvas.toDataURL('image/png');
+    a.click();
+  });
+  document.getElementById('btnRandom').addEventListener('click', ()=>{
+    const pick = generated[Math.floor(Math.random()*generated.length)];
+    loadIntoStage(pick.canvas, pick.pal.name, pick.pal.label);
+  });
+
+})();
+</script>
+</body>
+</html>
